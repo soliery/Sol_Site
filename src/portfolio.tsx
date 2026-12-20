@@ -10,8 +10,8 @@ const SECTIONS = [
     label: "Redesigns",
     intro: "Some are driven by pure curiosity and fun, others are conceptual solutions for specific design challenges.",
     videos: [
-      { title: "Game Audio Redesign Reel 1", video: "https://www.youtube.com/embed/SM2TirBNuDs", description: "Full audio replacement for gameplay from a range of games, every sound designed from scratch." },
-      { title: "Game Audio Redesign Reel 2", video: "https://www.youtube.com/embed/TQtxutZEYL4", description: "Full audio replacement for gameplay from a range of games, every sound designed from scratch." },
+      { title: "Game Audio Redesign Reel 1", video: "https://www.youtube.com/embed/TQtxutZEYL4", description: "Full audio replacement for gameplay from a range of games, every sound designed from scratch." },
+      { title: "Game Audio Redesign Reel 2", video: "https://www.youtube.com/embed/SM2TirBNuDs", description: "Full audio replacement for gameplay from a range of games, every sound designed from scratch." },
     ],
   },
   {
