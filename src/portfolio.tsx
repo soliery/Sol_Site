@@ -6,9 +6,18 @@ import VideoCard from "./components/videocard";
 // ==========================================
 const SECTIONS = [
   {
-    id: "king-of-meat",
-    label: "King of Meat",
-    intro: "My work for King of Meat project. Audio and tech described in short videos",
+    id: "redesigns",
+    label: "Redesigns",
+    intro: "Some are driven by pure curiosity and fun, others are conceptual solutions for specific design challenges.",
+    videos: [
+      { title: "Game Audio Redesign Reel 1", video: "https://www.youtube.com/embed/SM2TirBNuDs", description: "Full audio replacement for gameplay from a range of games, every sound designed from scratch." },
+      { title: "Game Audio Redesign Reel 2", video: "https://www.youtube.com/embed/TQtxutZEYL4", description: "Full audio replacement for gameplay from a range of games, every sound designed from scratch." },
+    ],
+  },
+  {
+    id: "glowmade",
+    label: "Glowmade",
+    intro: "On King of Meat (Amazon Games), an online co-op action game with player-made levels, I created gameplay, weapon, combat, enemy, player and UI audio, wrote the audio design documentation and built the audio systems below in Wwise. On the current unannounced project I own the music pipeline and built an AI-assisted tool that imports voiceover into Wwise and checks every line against the script with speech-to-text.",
     videos: [
       { title: "Music system for multiplayer with UGC", video: "https://www.youtube.com/embed/ZQqCkzDb6kI", description: "The unique challenge lay in the game's format: it's a networked multiplayer title with robust User-Generated Content (UGC) capabilities. The system couldn't rely on pre-scripted triggers. Instead, it had to analyze player actions in real-time and adapt to any user-created level, no matter how chaotic or unconventional.\n\nThe video below offers a brief overview of the implementation in Wwise." },
       { title: "Procgen music bed for shop atmosphere", video: "https://www.youtube.com/embed/FLcrB9zjiYk", description: "No need for long ambiance loops to create non-repetitive background music. An interesting idea for how to stitch one-shots and pauses into a procedural percussive loop in Wwise. Add a couple of drones and you've got a background bed that never repeats." },
@@ -18,29 +27,11 @@ const SECTIONS = [
   {
     id: "factorio",
     label: "Factorio",
-    intro: "Sound designer & composer for games and interactive media. Focused on creating high-quality audio experiences.",
+    intro: "Wube Software. A significant part of Factorio's sound is mine, from all the enemies and combat to the factory itself, plus implementation in Lua and music for the launch trailer.",
     videos: [
-      { title: "Factorio Enemies Sound Design", video: "https://www.youtube.com/embed/XDVa0ihX10Q", description: "Descriptive video of enemies audio creation" },
-      { title: "Factorio Combat Robots Sound Design", video: "https://www.youtube.com/embed/JC2ppfKRRNI", description: "Example description." },
-      { title: "Factorio Flying Robots sounds", video: "https://www.youtube.com/embed/AJiDw4c9RIY", description: "Example description." },
-    ],
-  },
-  {
-    id: "redesigns",
-    label: "Redesigns",
-    intro: "Some are driven by pure curiosity and fun, others are conceptual solutions for specific design challenges.",
-    videos: [
-      { title: "Some redesigns", video: "https://www.youtube.com/embed/TQtxutZEYL4", description: "Full audio replacement." },
-      { title: "Some redesigns", video: "https://www.youtube.com/embed/SM2TirBNuDs", description: "Full audio replacement." },
-    ],
-  },
-  {
-    id: "advertising",
-    label: "Advertising",
-    intro: "Commercial and promotional sound design. Delivering clear, punchy, and broadcast-ready audio mixes.",
-    videos: [
-      { title: "Syngenta Commercial Spot. SFX + Mixing", video: "https://youtube.com/embed/7ltd8OzdoUM", description: "Full audio replacement for the video, including sound design, voiceover processing, and final mix." },
-      { title: "Esse Commercial Spot. SFX + Mixing", video: "https://youtube.com/embed/BbZFDiv3vcw", description: "A short commercial spot featuring intimate, ASMR-focused sound design." },
+      { title: "Factorio Enemies Sound Design", video: "https://www.youtube.com/embed/XDVa0ihX10Q", description: "Every enemy sound in Factorio is mine: biters, spitters, worms and the spawners they crawl out of. The video shows them in the game, then takes a quick look inside the Ableton sessions." },
+      { title: "Factorio Combat Robots Sound Design", video: "https://www.youtube.com/embed/JC2ppfKRRNI", description: "Drone sounds for the combat robots, built in Omnisphere and Massive. First the synth patches, then how they sound in the game." },
+      { title: "Factorio Logistic Robots Sound Design", video: "https://www.youtube.com/embed/AJiDw4c9RIY", description: "The chatter of the logistic robots, those cute little helpers talking to each other. Synthesized in u-he Filterscape, first in the patch, then in the game." },
     ],
   },
   {
@@ -51,6 +42,15 @@ const SECTIONS = [
       { title: "Spring Spirit", video: "https://www.youtube.com/embed/6023ImFR3RM", description: "A piece I composed after being deeply moved by the film I Origin." },
       { title: "Forest Story", video: "https://www.youtube.com/embed/lJ6JMFQ95LA", description: "Music created for an unannounced project. The video was generated by AI, inspired by the story by Sterling Lanier." },
       { title: "Factorio Launch", video: "https://www.youtube.com/embed/qObuy_yCIdg", description: "Music for Factorio launch trailer." },
+    ],
+  },
+  {
+    id: "advertising",
+    label: "Advertising",
+    intro: "Commercial and promotional sound design. Delivering clear, punchy, and broadcast-ready audio mixes.",
+    videos: [
+      { title: "Syngenta Commercial Spot. SFX + Mixing", video: "https://youtube.com/embed/7ltd8OzdoUM", description: "Full audio replacement for the video, including sound design, voiceover processing, and final mix." },
+      { title: "Esse Commercial Spot. SFX + Mixing", video: "https://youtube.com/embed/BbZFDiv3vcw", description: "A short commercial spot featuring intimate, ASMR-focused sound design." },
     ],
   },
 ];
@@ -252,6 +252,18 @@ With a background spanning TV post-production, electronic music, and 250+ field 
           </>
         )}
       </main>
+
+      {/* ===== ФУТЕР ===== */}
+      <footer className="relative z-10 py-10 text-center">
+        <a
+          href="https://www.linkedin.com/in/valerii-kuznietsov-a682ba6/"
+          target="_blank"
+          rel="noopener noreferrer"
+          className="text-sm text-gray-400 hover:text-blue-400 transition-colors"
+        >
+          LinkedIn
+        </a>
+      </footer>
     </div>
   );
-}   
+}
