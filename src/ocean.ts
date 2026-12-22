@@ -11,7 +11,7 @@ const SETTINGS = {
     { name: "Bed 2", volume: -34, cutoff: 680, breathRate: 0.205, breathFilter: 0.58, breathLevel: 0.4, rateRand: 0.81, levelRand: 0.73, resonance: -6, pan: 0, width: 0.78, reverb: 0.33 },
   ],
   // Whoosh: Hits 1 from the sandbox, played once per dive.
-  whoosh: { volume: -18, attack: 0.15, filterBase: 400, filterPeak: 4500, decay: 3.2, filterClose: 0.6, resonance: -6, reverb: 0.15 },
+  whoosh: { volume: -24, attack: 0.15, filterBase: 400, filterPeak: 3200, decay: 3.2, filterClose: 0.9, resonance: -6, reverb: 0.3 },
   // Drops: two sines at once, pitch rises (log curve) by a fifth over 0.125 s.
   drops: { volume: -14, high: 1200, low: 300, lowLevel: 0.9, rise: 1.5, length: 0.125, attack: 0.004, reverbMix: 0.28 },
   fxReverbSecs: 2.5, // short reverb shared by the whoosh and the drops
