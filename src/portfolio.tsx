@@ -1,5 +1,6 @@
-import { useState, useRef } from "react";
+import { useState, useRef, useEffect } from "react";
 import VideoCard from "./components/videocard";
+import { startSound, stopSound, playDive, setVideoPlaying } from "./ocean";
 
 // ==========================================
 // 1. DATA
@@ -7,60 +8,102 @@ import VideoCard from "./components/videocard";
 const SECTIONS = [
   {
     id: "redesigns",
+    side: "A",
     label: "Redesigns",
     intro: "Some are driven by pure curiosity and fun, others are conceptual solutions for specific design challenges.",
     videos: [
-      { title: "Game Audio Redesign Reel 1", video: "https://www.youtube.com/embed/TQtxutZEYL4", description: "Full audio replacement for gameplay from a range of games, every sound designed from scratch." },
-      { title: "Game Audio Redesign Reel 2", video: "https://www.youtube.com/embed/SM2TirBNuDs", description: "Full audio replacement for gameplay from a range of games, every sound designed from scratch." },
+      { title: "Game Audio Redesign Reel 1", video: "https://www.youtube.com/embed/TQtxutZEYL4", roles: "Sound design · Mix", description: "Full audio replacement for gameplay from a range of games, every sound designed from scratch." },
+      { title: "Game Audio Redesign Reel 2", video: "https://www.youtube.com/embed/SM2TirBNuDs", roles: "Sound design · Mix", description: "Full audio replacement for gameplay from a range of games, every sound designed from scratch." },
     ],
   },
   {
     id: "glowmade",
+    side: "A",
     label: "Glowmade",
-    intro: "On King of Meat (Amazon Games), an online co-op action game with player-made levels, I created gameplay, weapon, combat, enemy, player and UI audio, wrote the audio design documentation and built the audio systems below in Wwise. On the current unannounced project I own the music pipeline and built an AI-assisted tool that imports voiceover into Wwise and checks every line against the script with speech-to-text.",
+    intro: "On King of Meat (Amazon Games), an online co-op action game with player-made levels, I created gameplay, weapon, combat, enemy, player and UI audio, wrote the audio design documentation and built the audio systems below in Wwise, while mentoring a junior sound designer. On the current unannounced project I own the music pipeline and built an AI-assisted tool that imports voiceover into Wwise and checks every line against the script with speech-to-text.",
     videos: [
-      { title: "Music system for multiplayer with UGC", video: "https://www.youtube.com/embed/ZQqCkzDb6kI", description: "The unique challenge lay in the game's format: it's a networked multiplayer title with robust User-Generated Content (UGC) capabilities. The system couldn't rely on pre-scripted triggers. Instead, it had to analyze player actions in real-time and adapt to any user-created level, no matter how chaotic or unconventional.\n\nThe video below offers a brief overview of the implementation in Wwise." },
-      { title: "Procgen music bed for shop atmosphere", video: "https://www.youtube.com/embed/FLcrB9zjiYk", description: "No need for long ambiance loops to create non-repetitive background music. An interesting idea for how to stitch one-shots and pauses into a procedural percussive loop in Wwise. Add a couple of drones and you've got a background bed that never repeats." },
-      { title: "Dynamic crowd system. Wwise implementation.", video: "https://www.youtube.com/embed/01GdKjrN8M8", description: "It's about the dynamic crowd reactions system, designed to deliver an authentic, high-energy TV show atmosphere. The system is fully responsive and tightly integrated with real-time player actions." },
+      { title: "Music system for multiplayer with UGC", video: "https://www.youtube.com/embed/ZQqCkzDb6kI", roles: "System design · Implementation (Wwise)", description: "The unique challenge lay in the game's format: it's a networked multiplayer title with robust User-Generated Content (UGC) capabilities. The system couldn't rely on pre-scripted triggers. Instead, it had to analyze player actions in real-time and adapt to any user-created level, no matter how chaotic or unconventional.\n\nThe video below offers a brief overview of the implementation in Wwise." },
+      { title: "Procgen music bed for shop atmosphere", video: "https://www.youtube.com/embed/FLcrB9zjiYk", roles: "Sound design · Implementation (Wwise)", description: "No need for long ambiance loops to create non-repetitive background music. An interesting idea for how to stitch one-shots and pauses into a procedural percussive loop in Wwise. Add a couple of drones and you've got a background bed that never repeats." },
+      { title: "Dynamic crowd system. Wwise implementation.", video: "https://www.youtube.com/embed/01GdKjrN8M8", roles: "System design · Implementation (Wwise)", description: "It's about the dynamic crowd reactions system, designed to deliver an authentic, high-energy TV show atmosphere. The system is fully responsive and tightly integrated with real-time player actions." },
     ],
   },
   {
     id: "factorio",
+    side: "A",
     label: "Factorio",
     intro: "Wube Software. A significant part of Factorio's sound is mine, from all the enemies and combat to the factory itself, plus implementation in Lua and music for the launch trailer.",
     videos: [
-      { title: "Factorio Enemies Sound Design", video: "https://www.youtube.com/embed/XDVa0ihX10Q", description: "Every enemy sound in Factorio is mine: biters, spitters, worms and the spawners they crawl out of. The video shows them in the game, then takes a quick look inside the Ableton sessions." },
-      { title: "Factorio Combat Robots Sound Design", video: "https://www.youtube.com/embed/JC2ppfKRRNI", description: "Drone sounds for the combat robots, built in Omnisphere and Massive. First the synth patches, then how they sound in the game." },
-      { title: "Factorio Logistic Robots Sound Design", video: "https://www.youtube.com/embed/AJiDw4c9RIY", description: "The chatter of the logistic robots, those cute little helpers talking to each other. Synthesized in u-he Filterscape, first in the patch, then in the game." },
+      { title: "Factorio Enemies Sound Design", video: "https://www.youtube.com/embed/XDVa0ihX10Q", roles: "Sound design", description: "Every enemy sound in Factorio is mine: biters, spitters, worms and the spawners they crawl out of. The video shows them in the game, then takes a quick look inside the Ableton sessions." },
+      { title: "Factorio Combat Robots Sound Design", video: "https://www.youtube.com/embed/JC2ppfKRRNI", roles: "Sound design", description: "Drone sounds for the combat robots, built in Omnisphere and Massive. First the synth patches, then how they sound in the game." },
+      { title: "Factorio Logistic Robots Sound Design", video: "https://www.youtube.com/embed/AJiDw4c9RIY", roles: "Sound design", description: "The chatter of the logistic robots, those cute little helpers talking to each other. Synthesized in u-he Filterscape, first in the patch, then in the game." },
     ],
   },
   {
     id: "music",
+    side: "B",
     label: "Music",
     intro: "Bridging the gap between cinematic media and club culture: electronic music for trailers, games, and live acts.",
     videos: [
-      { title: "Spring Spirit", video: "https://www.youtube.com/embed/6023ImFR3RM", description: "A piece I composed after being deeply moved by the film I Origin." },
-      { title: "Forest Story", video: "https://www.youtube.com/embed/lJ6JMFQ95LA", description: "Music created for an unannounced project. The video was generated by AI, inspired by the story by Sterling Lanier." },
-      { title: "Factorio Launch", video: "https://www.youtube.com/embed/qObuy_yCIdg", description: "Music for Factorio launch trailer." },
+      { title: "Spring Spirit", video: "https://www.youtube.com/embed/6023ImFR3RM", roles: "Composition · Production", description: "A piece I composed after being deeply moved by the film I Origin." },
+      { title: "Forest Story", video: "https://www.youtube.com/embed/lJ6JMFQ95LA", roles: "Composition · Production", description: "Music created for an unannounced project. The video was generated by AI, inspired by the story by Sterling Lanier." },
+      { title: "Factorio Launch", video: "https://www.youtube.com/embed/qObuy_yCIdg", roles: "Composition", description: "Music for Factorio launch trailer." },
     ],
   },
   {
     id: "advertising",
+    side: "B",
     label: "Advertising",
     intro: "Commercial and promotional sound design. Delivering clear, punchy, and broadcast-ready audio mixes.",
     videos: [
-      { title: "Syngenta Commercial Spot. SFX + Mixing", video: "https://youtube.com/embed/7ltd8OzdoUM", description: "Full audio replacement for the video, including sound design, voiceover processing, and final mix." },
-      { title: "Esse Commercial Spot. SFX + Mixing", video: "https://youtube.com/embed/BbZFDiv3vcw", description: "A short commercial spot featuring intimate, ASMR-focused sound design." },
+      { title: "Syngenta Commercial Spot. SFX + Mixing", video: "https://youtube.com/embed/7ltd8OzdoUM", roles: "Sound design · VO processing · Mix", description: "Full audio replacement for the video, including sound design, voiceover processing, and final mix." },
+      { title: "Esse Commercial Spot. SFX + Mixing", video: "https://youtube.com/embed/BbZFDiv3vcw", roles: "Sound design · Mix", description: "A short commercial spot featuring intimate, ASMR-focused sound design." },
     ],
   },
 ];
 
-const NAV = SECTIONS.map(s => ({ id: s.id, label: s.label }));
+const NAV = SECTIONS.map((s, i) => ({ id: s.id, label: s.label, num: String(i + 1).padStart(2, "0") }));
+
+const SIDES = { A: "Side A — Games", B: "Side B — Music & media" };
+
+const LINKEDIN = "https://www.linkedin.com/in/valerii-kuznietsov-a682ba6/";
+
+// Two background themes (brown is the default). Waves are identical in both.
+const THEMES = {
+  brown: {
+    base: "#0a0705",
+    grad: ["#0f0a06", "#1a120a", "#241810"],
+    card: "rgba(42,28,16,0.7)",
+    accent: "#7fb0ff",
+    text: "#efe7dd",
+    soft: "#b9ab9a",
+    line: "rgba(255,255,255,0.08)",
+  },
+  blue: {
+    base: "#0b1322",
+    grad: ["#0b1322", "#0f1a2e", "#14213a"],
+    card: "rgba(22,33,58,0.7)",
+    accent: "#e0a458",
+    text: "#e8eaf0",
+    soft: "#aab2c3",
+    line: "rgba(255,255,255,0.08)",
+  },
+};
+type ThemeName = keyof typeof THEMES;
+
+const THEME_KEY = "valsol-last-theme";
+const LEAVE_MS = 700; // how long the intro line takes to slide away
+
+const SERIF = "'IBM Plex Serif', Georgia, serif";
+const SANS = "'Familjen Grotesk', system-ui, sans-serif";
+const MONO = "'Martian Mono', ui-monospace, monospace";
+const SOUND_KEY = "valsol-sound"; // "off" once the visitor switches the sound off
 
 // ==========================================
 // 2. COMPONENTS
 // ==========================================
-const Background = () => {
+// Waves: unchanged from the live site (phase-shifted, glowing). Only the backdrop colour follows the theme.
+const Background = ({ theme, breathe, contained = false }: { theme: ThemeName; breathe: boolean; contained?: boolean }) => {
+  const t = THEMES[theme];
   const generate = (phase, amp, y) => {
     let path = "";
     for (let x = -100; x <= 2200; x += 40) {
@@ -71,27 +114,38 @@ const Background = () => {
     return path;
   };
 
-  return (
-    <div className="fixed inset-0 -z-10 overflow-hidden bg-[#0a0705]">
-      <div className="absolute inset-0 bg-gradient-to-br from-[#0f0a06] via-[#1a120a] to-[#241810]" />
+  // Same 45 waves as the live site, split into two layers (even / odd lines).
+  // TEST: when "breathe" is on, each layer drifts slowly as a whole (CSS transform only,
+  // the wave shapes are never recalculated), the two layers in opposite directions.
+  const layer = (parity: number, cls: string, fid: string) => (
+    <div className={`absolute inset-y-0 ${breathe ? cls : ""}`} style={{ left: "-6%", right: "-6%" }}>
       <svg className="absolute inset-0 w-full h-full" preserveAspectRatio="none">
         <defs>
-          <filter id="glow">
+          <filter id={fid}>
             <feGaussianBlur stdDeviation="4" result="blur" />
           </filter>
         </defs>
         {Array.from({ length: 45 }).map((_, i) => {
+          if (i % 2 !== parity) return null;
           const d = generate(i * 45, 35 + i * 2, 80 + i * 28);
           const alpha = 0.15 + i * 0.01;
           return (
             <g key={i}>
-              <path d={d} stroke={`rgba(59,130,246,${alpha * 0.6})`} strokeWidth={6} fill="none" filter="url(#glow)" />
+              <path d={d} stroke={`rgba(59,130,246,${alpha * 0.6})`} strokeWidth={6} fill="none" filter={`url(#${fid})`} />
               <path d={d} stroke={`rgba(59,130,246,${alpha})`} strokeWidth={1.5} fill="none" />
             </g>
           );
         })}
       </svg>
-      <div className="absolute inset-0 bg-[radial-gradient(circle_at_center,transparent_0%,#0a0705_90%)]" />
+    </div>
+  );
+
+  return (
+    <div className={`${contained ? "absolute" : "fixed -z-10"} inset-0 overflow-hidden`} style={{ background: t.base, transition: "background 0.6s" }}>
+      <div className="absolute inset-0" style={{ background: `linear-gradient(to bottom right, ${t.grad[0]}, ${t.grad[1]}, ${t.grad[2]})`, transition: "background 0.6s" }} />
+      {layer(0, "wave-a", contained ? "glowA2" : "glowA")}
+      {layer(1, "wave-b", contained ? "glowB2" : "glowB")}
+      <div className="absolute inset-0" style={{ background: `radial-gradient(circle at center, transparent 0%, ${t.base} 90%)` }} />
     </div>
   );
 };
@@ -103,7 +157,157 @@ export default function Portfolio() {
   const [isOpen, setIsOpen] = useState(false);
   const [page, setPage] = useState<"home" | "about">("home");
   const [activeVideo, setActiveVideo] = useState<string | null>(null);
+  // Background: brown on the first visit, then it alternates on every reload.
+  // The last shown theme is remembered in this browser only (if storage is blocked, it's always brown).
+  const [theme, setTheme] = useState<ThemeName>(() => {
+    try {
+      const last = localStorage.getItem(THEME_KEY);
+      return last === "brown" ? "blue" : "brown";
+    } catch {
+      return "brown";
+    }
+  });
+  const breathe = true; // waves breathe on desktop; CSS keeps them still on narrow screens
+  // Intro: one line alone until the visitor's first action; then it slides away until the next reload.
+  const [intro, setIntro] = useState<"shown" | "leaving" | "gone">("shown");
+  const [showBar, setShowBar] = useState(false);
+  const [activeSection, setActiveSection] = useState<string>("");
   const playerRef = useRef({});
+  const replayUntil = useRef(0); // while the intro fades back in, input is ignored
+  const [replay, setReplay] = useState(false);
+  const heroRef = useRef<HTMLElement | null>(null);
+  // Background sound: on by default, starts when the visitor dives in; the choice is remembered.
+  const [soundOn, setSoundOn] = useState<boolean>(() => {
+    try { return localStorage.getItem(SOUND_KEY) !== "off"; } catch { return true; }
+  });
+  const soundOnRef = useRef(soundOn);
+  const dived = useRef(false);
+  const toggleSound = () => {
+    const next = !soundOn;
+    setSoundOn(next); soundOnRef.current = next;
+    try { localStorage.setItem(SOUND_KEY, next ? "on" : "off"); } catch { /* storage blocked: ignore */ }
+    if (next) startSound(); else stopSound();
+  };
+  const t = THEMES[theme];
+
+  // Slim bar appears once the hero (name + photo) has mostly scrolled away.
+  useEffect(() => {
+    let raf = 0;
+    const onScroll = () => {
+      cancelAnimationFrame(raf);
+      raf = requestAnimationFrame(() => {
+        const hero = heroRef.current;
+        const limit = hero ? hero.offsetTop + hero.offsetHeight * 0.75 : window.innerHeight;
+        setShowBar(page === "about" || window.scrollY > limit);
+      });
+    };
+    onScroll();
+    window.addEventListener("scroll", onScroll, { passive: true });
+    window.addEventListener("resize", onScroll);
+    return () => {
+      window.removeEventListener("scroll", onScroll);
+      window.removeEventListener("resize", onScroll);
+      cancelAnimationFrame(raf);
+    };
+  }, [page]);
+
+  // Intro: while it is shown, and while the site slides in, the page can't scroll.
+  // The first action only removes the line; as soon as the site has arrived, scrolling works.
+  useEffect(() => {
+    if (intro === "gone") return;
+    const root = document.documentElement;
+    root.style.overflow = "hidden";
+    window.scrollTo(0, 0);
+    const reduce = window.matchMedia("(prefers-reduced-motion: reduce)").matches;
+    let leaving = false;
+    let timer = 0;
+    const SCROLL_KEYS = ["ArrowDown", "ArrowUp", "PageDown", "PageUp", " ", "Home", "End"];
+
+    const block = (e: Event) => {
+      if (performance.now() < replayUntil.current) { if (e.cancelable) e.preventDefault(); return; }
+      if (e.type === "keydown" && !SCROLL_KEYS.includes((e as KeyboardEvent).key)) {
+        if (!leaving) startLeaving();
+        return;
+      }
+      if (e.cancelable) e.preventDefault();
+      if (!leaving) startLeaving();
+    };
+    const tap = () => {
+      if (performance.now() < replayUntil.current) return;
+      if (!leaving) startLeaving();
+    };
+    const finish = () => {
+      window.scrollTo(0, 0);
+      root.style.overflow = "";
+      setIntro("gone");
+    };
+    const startLeaving = () => {
+      leaving = true;
+      if (soundOnRef.current) { playDive(); if (!dived.current) startSound(); }
+      dived.current = true;
+      setIntro("leaving");
+      timer = window.setTimeout(finish, reduce ? 0 : LEAVE_MS);
+    };
+
+    const active = { passive: false } as AddEventListenerOptions;
+    window.addEventListener("wheel", block, active);
+    window.addEventListener("touchmove", block, active);
+    window.addEventListener("keydown", block, active);
+    window.addEventListener("mousedown", tap);
+    window.addEventListener("touchstart", tap, { passive: true });
+    return () => {
+      window.removeEventListener("wheel", block, active);
+      window.removeEventListener("touchmove", block, active);
+      window.removeEventListener("keydown", block, active);
+      window.removeEventListener("mousedown", tap);
+      window.removeEventListener("touchstart", tap);
+      clearTimeout(timer);
+    };
+    // runs once per showing of the intro
+    // eslint-disable-next-line react-hooks/exhaustive-deps
+  }, [intro === "gone"]);
+
+  // Remember which background was shown, so the next load shows the other one.
+  useEffect(() => {
+    try { localStorage.setItem(THEME_KEY, theme); } catch { /* storage blocked: ignore */ }
+  }, [theme]);
+
+  // Hidden switch: VAL.AUDIO swaps the background and brings the intro line back.
+  const INTRO_IN_MS = 450;
+  const swapTheme = () => {
+    const next: ThemeName = theme === "brown" ? "blue" : "brown";
+    setIsOpen(false);
+    setReplay(true);
+    replayUntil.current = performance.now() + INTRO_IN_MS;
+    setIntro("shown");
+    // the site changes colour only once the blue intro fully covers it
+    window.setTimeout(() => {
+      window.scrollTo(0, 0);
+      setTheme(next);
+    }, INTRO_IN_MS);
+  };
+
+
+  // Keep the page background (visible on overscroll) in step with the theme.
+  useEffect(() => {
+    document.documentElement.style.backgroundColor = THEMES[theme].base;
+  }, [theme]);
+
+  // Highlight the section currently on screen in the slim bar.
+  useEffect(() => {
+    if (page !== "home") return;
+    const obs = new IntersectionObserver(
+      entries => {
+        entries.forEach(e => { if (e.isIntersecting) setActiveSection(e.target.id); });
+      },
+      { rootMargin: "-45% 0px -50% 0px" }
+    );
+    SECTIONS.forEach(s => {
+      const el = document.getElementById(s.id);
+      if (el) obs.observe(el);
+    });
+    return () => obs.disconnect();
+  }, [page]);
 
   const scrollTo = (id) => {
     document.getElementById(id)?.scrollIntoView({ behavior: "smooth" });
@@ -122,24 +326,78 @@ export default function Portfolio() {
     window.scrollTo({ top: 0, behavior: "smooth" });
   };
 
+  const goSection = (id) => {
+    if (page !== "home") {
+      setPage("home");
+      setIsOpen(false);
+      setTimeout(() => scrollTo(id), 120);
+    } else {
+      scrollTo(id);
+    }
+  };
+
+  // Ocean background is silenced while any video plays.
+  const playingVideos = useRef(new Set<string>());
+  const onVideoState = (id: string, s: number) => {
+    if (s === 1 || s === 3) { playingVideos.current.add(id); setVideoPlaying(true); return; }
+    playingVideos.current.delete(id);
+    // wait a moment: when switching videos the old one stops just before the new one starts
+    window.setTimeout(() => { if (playingVideos.current.size === 0) setVideoPlaying(false); }, 500);
+  };
+
   const playVideo = (video) => {
-    Object.values(playerRef.current).forEach(p => {
+    setVideoPlaying(true); // fade out right away, before the player has loaded
+    Object.values(playerRef.current).forEach((p: any) => {
       if (p && p.stopVideo) p.stopVideo();
     });
     setActiveVideo(video);
   };
 
   return (
-    <div className="relative min-h-screen text-white font-sans">
-      <Background />
+    <div
+      className="relative min-h-screen"
+      style={{ color: t.text, ["--card" as any]: t.card, ["--accent" as any]: t.accent }}
+    >
+      <Background theme={theme} breathe={breathe} />
 
-      {/* ===== ШАПКА (sticky) ===== */}
-      <header className="sticky top-0 z-50">
-        {/* Коричневый блок */}
-        <div className="h-24 bg-[#0a0705]">
+      {/* ===== SLIM STICKY BAR (appears after the hero) ===== */}
+      <div
+        className="fixed top-0 left-0 right-0 z-50"
+        style={{
+          transform: showBar ? "translateY(0)" : "translateY(-110%)",
+          transition: "transform 0.35s ease",
+          background: t.base + "ee",
+          borderBottom: `1px solid ${t.line}`,
+          backdropFilter: "blur(6px)",
+        }}
+      >
+        <div className="max-w-7xl mx-auto px-5 md:px-8 h-14 flex items-center gap-3">
+          <button onClick={goHome} className="flex items-center gap-3" title="Go home">
+            <img src={`${import.meta.env.BASE_URL}avatar.jpeg`} alt="Val Sol" className="w-8 h-8 rounded-full object-cover" />
+            <span style={{ fontFamily: SANS, fontWeight: 700, fontSize: 22, lineHeight: 1, letterSpacing: "-0.02em" }}>
+              Val <i style={{ fontFamily: SERIF, fontWeight: 500, fontSize: 25, letterSpacing: 0, color: t.accent }}>Sol</i>
+            </span>
+          </button>
+          <div className="flex-1" />
+          <nav className="hidden md:flex items-center gap-5" style={{ fontFamily: MONO, fontSize: 12.5 }}>
+            {NAV.map(n => (
+              <button
+                key={n.id}
+                onClick={() => goSection(n.id)}
+                style={{ color: page === "home" && activeSection === n.id ? t.text : t.soft }}
+                className="hover:opacity-100 transition-colors"
+              >
+                <span style={{ color: t.accent, marginRight: 6 }}>{n.num}</span>{n.label}
+              </button>
+            ))}
+            <button onClick={goAbout} style={{ color: page === "about" ? t.text : t.soft }}>About</button>
+            <button onClick={toggleSound} style={{ color: soundOn ? t.accent : t.soft }} title="Background sound">{soundOn ? "Sound on" : "Sound off"}</button>
+          </nav>
+          <button onClick={toggleSound} className="md:hidden mr-1" style={{ fontFamily: MONO, fontSize: 12, color: soundOn ? t.accent : t.soft }} title="Background sound">{soundOn ? "Sound on" : "Sound off"}</button>
           <button
             onClick={() => setIsOpen(!isOpen)}
-            className="absolute right-6 top-3 text-gray-400 hover:text-white focus:outline-none md:hidden"
+            className="md:hidden"
+            style={{ color: t.soft }}
             aria-label="Toggle menu"
           >
             {isOpen ? (
@@ -153,71 +411,36 @@ export default function Portfolio() {
             )}
           </button>
         </div>
-
-        {/* Тёмный блок (начинается ровно на границе) */}
-        <div className="relative px-8 bg-[#0a0705] pb-4">
-          {/* Аватар — absolute, торчит через границу наверх */}
-          <button onClick={goHome} className="absolute -top-16 left-8 cursor-pointer" title="Go home">
-            <div className="w-32 h-32 rounded-2xl bg-gray-500 border-4 border-[#0a0705] shadow-2xl overflow-hidden">
-              <img src="/avatar.jpeg" alt="Val Sol" className="w-full h-full object-cover" />
-            </div>
-          </button>
-
-          {/* Надпись — под границей, справа от аватара */}
-          <div className="flex items-start justify-between pl-40 pt-2">
-            <button onClick={goHome} className="cursor-pointer text-left">
-              <h1 className="text-3xl font-bold tracking-tight text-white drop-shadow-md">Val Sol</h1>
-              <p className="text-blue-400 text-base font-medium drop-shadow-md">Sound Designer / Composer</p>
-            </button>
-            <button
-              onClick={goAbout}
-              className={`hidden md:inline text-sm transition-colors ${
-                page === "about" ? "text-blue-400 font-medium" : "text-gray-400 hover:text-white"
-              }`}
-            >
-              About
-            </button>
-          </div>
-        </div>
-
-        {/* Градиент */}
-        <div className="h-10 bg-gradient-to-b from-[#0a0705] to-transparent" />
-
-        {/* Мобильное меню */}
         {isOpen && (
-          <div className="md:hidden bg-[#0a0705] border-t border-white/5">
-            <div className="flex flex-col px-8 py-4 space-y-3">
-              <button
-                onClick={goAbout}
-                className="text-lg text-gray-300 hover:text-white transition-colors py-1 text-left"
-              >
-                About
+          <div className="md:hidden px-5 pb-4 flex flex-col gap-2" style={{ borderTop: `1px solid ${t.line}`, fontFamily: MONO }}>
+            {NAV.map(n => (
+              <button key={n.id} onClick={() => goSection(n.id)} className="text-left text-base py-1" style={{ color: t.text }}>
+                <span style={{ color: t.accent, marginRight: 10, fontSize: 14 }}>{n.num}</span>{n.label}
               </button>
-              {NAV.map(item => (
-                <button
-                  key={item.id}
-                  onClick={() => { goHome(); setTimeout(() => scrollTo(item.id), 100); }}
-                  className="text-lg text-gray-300 hover:text-white transition-colors py-1 text-left"
-                >
-                  {item.label}
-                </button>
-              ))}
-            </div>
+            ))}
+            <button onClick={goAbout} className="text-left text-base py-1" style={{ color: t.text }}>About</button>
           </div>
         )}
-      </header>
+      </div>
 
-      {/* ===== КОНТЕНТ ===== */}
-      <main className="relative z-10">
+      {/* ===== CONTENT ===== */}
+      <main className="relative z-10" style={{ opacity: intro === "shown" ? 0 : 1, transition: `opacity ${LEAVE_MS}ms ease 0.15s` }}>
         {page === "about" ? (
-          <section className="min-h-screen flex items-center">
-            <div className="p-10 max-w-3xl mx-auto">
-              <h2 className="text-xl font-bold mb-6">About Me</h2>
-              <p className="text-gray-400 text-lg font-medium mb-6">
+          <section className="min-h-screen pt-28 pb-16">
+            <div className="px-6 md:px-10 max-w-3xl mx-auto">
+              <div className="text-sm tracking-[0.15em]" style={{ color: t.accent }}>ABOUT</div>
+              <h2 style={{ fontFamily: SANS, fontWeight: 700, fontSize: "clamp(2.6rem, 7vw, 4.2rem)", lineHeight: 1.05, letterSpacing: "-0.025em" }} className="mt-2 mb-8">
+                Approach
+              </h2>
+              <p style={{ fontSize: "clamp(1.25rem, 2.4vw, 1.5rem)", lineHeight: 1.55, color: t.text }} className="mb-12">
+                Sound is a metaphor. It doesn't depict an object; it tells you what that object feels like. Words must be read before they are felt, but sound is felt before you understand anything at all. That is why it goes straight to the heart. I shape game audio the way nature shapes its own: nothing repeats, everything has depth, and even synthesised sound carries an organic pulse.
+              </p>
+              <div style={{ height: 1, background: t.accent, width: 90 }} className="mb-8" />
+              <p className="text-lg font-medium mb-6" style={{ color: t.soft }}>
                 Senior Sound Designer and Technical Audio Engineer<br />
                 Credits: King of Meat (Amazon Games), Factorio, Wargaming
               </p>
-              <p className="text-gray-300 leading-relaxed" style={{ whiteSpace: 'pre-line' }}>
+              <p className="leading-relaxed" style={{ whiteSpace: 'pre-line', color: t.soft }}>
                 {`For me, audio is far more than just a job. It is a passion driven by a constant search for the most efficient technical solutions and the most expressive sonic design. I believe that sound and music are the ultimate tools for player immersion because they bypass the filters of language and symbols, striking directly at the subconscious to evoke immediate emotion and instinct.
 
 For over 10 years, I have been bridging the gap between creative sound art and technical implementation across PC, console, and mobile games. I specialize in building robust, adaptive, and performance-aware audio frameworks using Wwise, FMOD, and Unreal Engine.
@@ -230,40 +453,123 @@ With a background spanning TV post-production, electronic music, and 250+ field 
           </section>
         ) : (
           <>
-            {SECTIONS.map(sec => (
-              <section key={sec.id} id={sec.id} className="min-h-screen flex items-center">
-                <div className="p-8 max-w-7xl mx-auto w-full">
-                  <h2 className="text-3xl font-bold mb-4 text-white">{sec.label}</h2>
-                  <p className="text-gray-300 text-lg leading-relaxed mb-8 max-w-3xl">{sec.intro}</p>
-                  <div className="grid md:grid-cols-2 gap-8">
-                    {sec.videos.map((v, i) => (
-                      <VideoCard
-                        key={i}
-                        {...v}
-                        isActive={activeVideo === v.video}
-                        onPlay={() => playVideo(v.video)}
-                        playerRef={playerRef}
-                      />
-                    ))}
+            {/* ===== HERO: photo left, name right (photo is lit from the right) ===== */}
+            <section ref={heroRef as any} className="relative min-h-[100svh] flex flex-col px-6 md:px-12">
+              <div className="flex justify-between items-center pt-6 text-xs md:text-sm tracking-[0.15em]" style={{ color: t.soft }}>
+                <button onClick={swapTheme} className="tracking-[0.15em] hover:opacity-80">VAL.AUDIO</button>
+                <div className="flex gap-5 md:gap-7">
+                  <button onClick={() => scrollTo(NAV[0].id)} className="hover:opacity-80">WORK</button>
+                  <button onClick={goAbout} className="hover:opacity-80">ABOUT</button>
+                  <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="hover:opacity-80">LINKEDIN</a>
+                  <button onClick={toggleSound} className="hover:opacity-80" style={{ color: soundOn ? t.accent : t.soft }} title="Background sound">{soundOn ? "SOUND ON" : "SOUND OFF"}</button>
+                </div>
+              </div>
+              <div className="flex-1 flex items-center">
+              <div className="grid md:grid-cols-[auto_minmax(0,1fr)] items-center gap-8 md:gap-14 max-w-7xl w-full mx-auto py-16">
+                {/* Photo placeholder: replace avatar.jpeg with a proper photo later */}
+                <div className="w-[62vw] max-w-[340px] md:w-[28vw] md:-mt-16">
+                  <div className="aspect-square rounded-lg overflow-hidden" style={{ border: `1px solid ${t.line}` }}>
+                    <img src={`${import.meta.env.BASE_URL}avatar.jpeg`} alt="Val Sol" className="w-full h-full object-cover" />
                   </div>
                 </div>
-              </section>
-            ))}
+                <div className="md:mt-24">
+                  <h1 style={{ fontFamily: SANS, fontWeight: 700, fontSize: "clamp(4.4rem, 12vw, 10rem)", lineHeight: 0.95, letterSpacing: "-0.035em" }}>
+                    Val <i style={{ fontFamily: SERIF, fontWeight: 500, letterSpacing: 0, color: t.accent }}>Sol</i>
+                  </h1>
+                  <p className="mt-3 md:ml-1" style={{ fontFamily: SANS, fontWeight: 500, fontSize: "clamp(1.35rem, 2.6vw, 2.1rem)", letterSpacing: "-0.01em", color: t.accent }}>
+                    Sound Designer / Composer
+                  </p>
+                  <div style={{ height: 1, background: t.accent, width: 120 }} className="mt-6 mb-5 md:ml-1" />
+                  <p className="text-sm md:text-base md:ml-1" style={{ color: t.soft }}>
+                    Valerii Kuznetsov
+                  </p>
+                  <p className="text-sm md:text-base mt-2 md:ml-1" style={{ color: t.soft }}>
+                    King of Meat (Amazon Games) · Factorio · Wargaming
+                  </p>
+                </div>
+              </div>
+              </div>
+            </section>
+
+            {SECTIONS.map((sec, idx) => {
+              const firstOfSide = idx === 0 || SECTIONS[idx - 1].side !== sec.side;
+              // Slightly broken grid: each section sits a little off the previous one.
+              const shift = ["md:ml-0", "md:ml-[7%]", "md:ml-[3%]", "md:ml-[9%]", "md:ml-[1%]"][idx % 5];
+              return (
+                <section key={sec.id} id={sec.id} className="min-h-screen flex items-center scroll-mt-16">
+                  <div className="px-6 md:px-8 py-16 max-w-7xl mx-auto w-full">
+                    {firstOfSide && (
+                      <div className={`text-[13px] tracking-[0.2em] mb-10 ${shift}`} style={{ color: t.soft }}>
+                        {SIDES[sec.side]}
+                      </div>
+                    )}
+                    <div className={`flex items-baseline gap-4 mb-4 ${shift}`}>
+                      <span style={{ fontFamily: MONO, fontSize: 14, color: t.accent }}>{NAV[idx].num}</span>
+                      <h2 style={{ fontFamily: SANS, fontWeight: 700, fontSize: "clamp(2.4rem, 6vw, 4rem)", lineHeight: 1, letterSpacing: "-0.025em" }}>{sec.label}</h2>
+                    </div>
+                    <p className={`text-lg leading-relaxed mb-10 max-w-3xl ${idx % 2 ? "md:ml-[12%]" : "md:ml-[4%]"}`} style={{ color: t.soft }}>{sec.intro}</p>
+                    <div className="grid md:grid-cols-2 gap-8 md:gap-x-10 md:gap-y-14">
+                      {sec.videos.map((v, i) => (
+                        <div
+                          key={i}
+                          className={
+                            sec.videos.length % 2 === 1 && sec.videos.length > 1 && i === sec.videos.length - 1
+                              ? "md:col-span-2 md:w-[calc(50%-1.25rem)]"
+                              : i % 2 ? "md:translate-y-12" : (i > 0 ? "md:-translate-x-3" : "")
+                          }
+                          style={
+                            sec.videos.length % 2 === 1 && sec.videos.length > 1 && i === sec.videos.length - 1
+                              ? { marginLeft: `var(--lone-shift-${idx})` }
+                              : undefined
+                          }
+                        >
+                          <VideoCard
+                            {...v}
+                            isActive={activeVideo === v.video}
+                            onPlay={() => playVideo(v.video)}
+                            playerRef={playerRef}
+                            onState={onVideoState}
+                          />
+                        </div>
+                      ))}
+                    </div>
+                  </div>
+                </section>
+              );
+            })}
           </>
         )}
       </main>
 
-      {/* ===== ФУТЕР ===== */}
+      {/* ===== FOOTER ===== */}
       <footer className="relative z-10 py-10 text-center">
-        <a
-          href="https://www.linkedin.com/in/valerii-kuznietsov-a682ba6/"
-          target="_blank"
-          rel="noopener noreferrer"
-          className="text-sm text-gray-400 hover:text-blue-400 transition-colors"
-        >
+        <a href={LINKEDIN} target="_blank" rel="noopener noreferrer" className="text-sm transition-colors" style={{ color: t.soft }}>
           LinkedIn
         </a>
       </footer>
+
+      {/* ===== INTRO OVERLAY ===== */}
+      {intro !== "gone" && (
+        <div
+          className={`fixed inset-0 z-[60] flex flex-col items-center justify-center px-6 ${replay ? "intro-in" : ""}`}
+          style={{
+            color: THEMES.blue.text,
+            transform: intro === "leaving" ? "translateY(-100%)" : "translateY(0)",
+            opacity: intro === "leaving" ? 0 : 1,
+            transition: `transform ${LEAVE_MS}ms cubic-bezier(.6,0,.2,1), opacity ${LEAVE_MS}ms ease`,
+          }}
+        >
+          <Background theme="blue" breathe={breathe} contained />
+          <p
+            className="pause-line relative text-center max-w-4xl"
+            style={{ fontFamily: SANS, fontWeight: 400, fontSize: "clamp(2.1rem, 5.4vw, 4.6rem)", lineHeight: 1.12, letterSpacing: "-0.015em" }}
+          >
+            Sound is a metaphor that goes straight to the heart.
+          </p>
+          <div className="pause-hint absolute bottom-6 text-[13px] tracking-[0.2em]" style={{ color: THEMES.blue.soft }}>CLICK TO DIVE IN</div>
+        </div>
+      )}
+
     </div>
   );
 }

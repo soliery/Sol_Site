@@ -1,4 +1,4 @@
-import { useEffect, useRef } from "react";
+import { useEffect, useRef, useState } from "react";
 
 const loadYT = () =>
   new Promise((res) => {
@@ -12,8 +12,11 @@ const loadYT = () =>
     const t = setInterval(() => window.YT?.Player && (clearInterval(t), res()), 100);
   });
 
-const VideoCard = ({ title, video, description, isActive, onPlay, playerRef }) => {
+const VideoCard = ({ title, video, description, roles = "", isActive, onPlay, playerRef, onState = (_id, _s) => {} }) => {
   const iframeRef = useRef(null);
+  // Sepia until the video actually plays; back to sepia on pause or end.
+  const [playing, setPlaying] = useState(false);
+  useEffect(() => { if (!isActive) setPlaying(false); }, [isActive]);
   const id = video.split("embed/")[1];
   const thumb = `https://img.youtube.com/vi/${id}/hqdefault.jpg`;
 
@@ -30,7 +33,11 @@ const VideoCard = ({ title, video, description, isActive, onPlay, playerRef }) =
             onReady: (e) => {
               playerRef.current[id] = e.target;
               e.target.playVideo();
-            }
+            },
+            onStateChange: (e) => { // 1 playing, 2 paused, 0 ended, 3 buffering
+              setPlaying(e.data === 1 || e.data === 3);
+              onState(id, e.data);
+            },
           }
         });
       } else {
@@ -41,12 +48,14 @@ const VideoCard = ({ title, video, description, isActive, onPlay, playerRef }) =
   }, [isActive]);
 
   return (
-    <div className="bg-[#2a1c10]/70 rounded-xl p-4 border border-white/5 hover:border-blue-400/40 transition shadow-lg">
-      <h3 className="text-white mb-3 text-xl font-medium">{title}</h3>
-      <div className="aspect-video mb-2 bg-black rounded-lg overflow-hidden relative">
+    <div className="bg-[var(--card)] rounded-xl p-4 border border-white/5 hover:border-blue-400/40 transition shadow-lg">
+      <h3 className="text-white mb-1 text-xl font-medium">{title}</h3>
+      {roles && <p className="mb-3" style={{ color: "var(--accent)", fontFamily: "'Martian Mono', ui-monospace, monospace", fontSize: 13 }}>{roles}</p>}
+      {!roles && <div className="mb-2" />}
+      <div className="aspect-video mb-2 bg-black rounded-lg overflow-hidden relative" style={{ filter: playing ? "sepia(0)" : "sepia(1)", transition: "filter 0.6s ease" }}>
         <div ref={iframeRef} className="w-full h-full" />
         {!isActive && (
-          <button onClick={onPlay} className="absolute inset-0 w-full h-full cursor-pointer">
+          <button onClick={() => { setPlaying(true); onPlay(); }} className="absolute inset-0 w-full h-full cursor-pointer">
             <img src={thumb} alt={title} className="w-full h-full object-cover" loading="lazy" />
             <div className="absolute inset-0 flex items-center justify-center">
               <div className="w-16 h-16 rounded-full bg-black/60 flex items-center justify-center">
@@ -58,7 +67,7 @@ const VideoCard = ({ title, video, description, isActive, onPlay, playerRef }) =
           </button>
         )}
       </div>
-      <p className="text-gray-300 text-sm whitespace-pre-line">{description}</p>
+      <p className="text-gray-300 text-base whitespace-pre-line">{description}</p>
     </div>
   );
 };

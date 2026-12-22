@@ -9,9 +9,50 @@ html {
 
 body {
   margin: 0;
-  font-family: 'DM Sans', sans-serif;
+  font-family: 'Familjen Grotesk', system-ui, sans-serif;
 }
 
 h1, h2, h3 {
-  font-family: 'Space Grotesk', sans-serif;
+  font-family: 'Familjen Grotesk', system-ui, sans-serif;
 }
+
+/* TEST: breathing waves. Whole layers move (GPU-composited transform); wave shapes are never redrawn. */
+@keyframes waveA {
+  0%, 100% { transform: translate3d(-2.5%, 0, 0) scaleY(1); }
+  50%      { transform: translate3d(2.5%, -1%, 0) scaleY(1.07); }
+}
+@keyframes waveB {
+  0%, 100% { transform: translate3d(2.5%, 0, 0) scaleY(1.05); }
+  50%      { transform: translate3d(-2.5%, 1%, 0) scaleY(0.97); }
+}
+.wave-a { animation: waveA 19s ease-in-out infinite; will-change: transform; }
+.wave-b { animation: waveB 26s ease-in-out infinite; will-change: transform; }
+@media (prefers-reduced-motion: reduce) {
+  .wave-a, .wave-b { animation: none; }
+}
+
+/* TEST: the "pause" — the first line appears after a short silence. */
+@keyframes pauseIn { from { opacity: 0; } to { opacity: 1; } }
+.pause-line { opacity: 0; animation: pauseIn 1.6s ease 0.9s forwards; }
+.pause-hint { opacity: 0; animation: pauseIn 1.2s ease 2.6s forwards; }
+@media (prefers-reduced-motion: reduce) {
+  .pause-line, .pause-hint { opacity: 1; animation: none; }
+}
+
+/* Waves stay still on phones and narrow screens; they breathe only on wider (desktop) screens. */
+@media (max-width: 767px) {
+  .wave-a, .wave-b { animation: none; }
+}
+
+/* Lone video in a last row: nudged right, a little left of centre, by a different amount per section (desktop only). */
+@media (min-width: 768px) {
+  :root { --lone-shift-0: 18%; --lone-shift-1: 20%; --lone-shift-2: 16%; --lone-shift-3: 18%; --lone-shift-4: 19%; }
+}
+@media (max-width: 767px) {
+  :root { --lone-shift-0: 0; --lone-shift-1: 0; --lone-shift-2: 0; --lone-shift-3: 0; --lone-shift-4: 0; }
+}
+
+/* The intro fades back in when VAL.AUDIO brings it back. */
+@keyframes introIn { from { opacity: 0; } to { opacity: 1; } }
+.intro-in { animation: introIn 0.45s ease backwards; }
+@media (prefers-reduced-motion: reduce) { .intro-in { animation: none; } }
