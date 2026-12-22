@@ -4,14 +4,14 @@
 // Hits 1 plays once as the dive transition, together with two sine "drops". Muted beds are not created.
 
 const SETTINGS = {
-  master: { volume: -17.5, reverbDecay: 4.8, voiceLimit: 6, steal: "quietest" },
+  master: { volume: -13.5, reverbDecay: 4.8, voiceLimit: 6, steal: "quietest" },
   beds: [
     { name: "Bed 1", mute: false, volume: -6, cutoff: 322, breathRate: 0.08, breathFilter: 0.6, breathLevel: 0.35, rateRand: 0.4, levelRand: 0.54, resonance: -6, pan: 0, width: 0.8, reverb: 0.19 },
     { name: "Bed 2", mute: false, volume: -34, cutoff: 680, breathRate: 0.205, breathFilter: 0.58, breathLevel: 0.4, rateRand: 0.81, levelRand: 0.73, resonance: -6, pan: 0, width: 0.78, reverb: 0.33 },
     { name: "Bed 3", mute: true, volume: -48, cutoff: 4000, breathRate: 0.06, breathFilter: 0.3, breathLevel: 0.3, rateRand: 0.82, levelRand: 0.72, resonance: -4, pan: 0.3, width: 0.73, reverb: 0.2 },
   ],
   // Dive transition: one hit, no repeats (Hits 1 from the sandbox).
-  transition: { volume: -31.5, attack: 0.15, filterBase: 400, filterPeak: 4500, decayMin: 2, decayMax: 4.5, filterClose: 0.6, resonance: -6, levelRand: 0.3, panRange: 0.3, reverb: 0.15 },
+  transition: { volume: -27.5, attack: 0.15, filterBase: 400, filterPeak: 4500, decayMin: 2, decayMax: 4.5, filterClose: 0.6, resonance: -6, levelRand: 0, panRange: 0.3, reverb: 0.15 }, // one-shot, always full level
   // Click: two sine drops at once, pitch rises (log curve) by a fifth over 0.125 s, own 2.5 s reverb.
   drops: { volume: -14, high: 1200, low: 300, lowLevel: 0.9, rise: 1.5, length: 0.125, attack: 0.004, reverbSecs: 2.5, reverbMix: 0.28 },
 };
