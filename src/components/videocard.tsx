@@ -14,7 +14,7 @@ const loadYT = () =>
 
 const VideoCard = ({ title, video, description, roles = "", isActive, onPlay, playerRef, onState = (_id, _s) => {} }) => {
   const iframeRef = useRef(null);
-  // Black-and-white until the video actually plays; back to black-and-white on pause or end.
+  // Sepia until the video actually plays; back to sepia on pause or end.
   const [playing, setPlaying] = useState(false);
   useEffect(() => { if (!isActive) setPlaying(false); }, [isActive]);
   const id = video.split("embed/")[1];
@@ -52,7 +52,7 @@ const VideoCard = ({ title, video, description, roles = "", isActive, onPlay, pl
       <h3 className="text-white mb-1 text-xl font-medium">{title}</h3>
       {roles && <p className="mb-3" style={{ color: "var(--accent)", fontFamily: "'Martian Mono', ui-monospace, monospace", fontSize: 13 }}>{roles}</p>}
       {!roles && <div className="mb-2" />}
-      <div className="aspect-video mb-2 bg-black rounded-lg overflow-hidden relative" style={{ filter: playing ? "grayscale(0)" : "grayscale(1)", transition: "filter 0.6s ease" }}>
+      <div className="aspect-video mb-2 bg-black rounded-lg overflow-hidden relative" style={{ filter: playing ? "sepia(0)" : "sepia(1)", transition: "filter 0.6s ease" }}>
         <div ref={iframeRef} className="w-full h-full" />
         {!isActive && (
           <button onClick={() => { setPlaying(true); onPlay(); }} className="absolute inset-0 w-full h-full cursor-pointer">
