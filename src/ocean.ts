@@ -5,13 +5,13 @@
 //    separate from the ocean, so the ocean's fade-in and video ducking never touch them.
 
 const SETTINGS = {
-  ocean: { volume: -13.5, reverbDecay: 4.8 },
+  ocean: { volume: -13.5, reverbDecay: 4.8, lowShelfFreq: 150, lowShelfGain: -6 }, // low shelf trims the ocean bottom
   beds: [
     { name: "Bed 1", volume: -6, cutoff: 322, breathRate: 0.08, breathFilter: 0.6, breathLevel: 0.35, rateRand: 0.4, levelRand: 0.54, resonance: -6, pan: 0, width: 0.8, reverb: 0.19 },
     { name: "Bed 2", volume: -34, cutoff: 680, breathRate: 0.205, breathFilter: 0.58, breathLevel: 0.4, rateRand: 0.81, levelRand: 0.73, resonance: -6, pan: 0, width: 0.78, reverb: 0.33 },
   ],
   // Whoosh: Hits 1 from the sandbox, played once per dive.
-  whoosh: { volume: -27, attack: 0.55, filterBase: 300, filterPeak: 2500, decay: 3.5, filterClose: 0.9, resonance: -6, reverb: 0.4 },
+  whoosh: { volume: -10, attack: 0.15, filterBase: 400, filterPeak: 4500, decay: 3.2, filterClose: 0.6, resonance: -6, reverb: 0.15 },
   // Drops: two sines at once, pitch rises (log curve) by a fifth over 0.125 s.
   drops: { volume: -14, high: 1200, low: 300, lowLevel: 0.9, rise: 1.5, length: 0.125, attack: 0.004, reverbMix: 0.28 },
   fxReverbSecs: 2.5, // short reverb shared by the whoosh and the drops
@@ -71,7 +71,9 @@ function build() {
   oceanBus = ctx.createGain(); oceanBus.gain.value = dB(SETTINGS.ocean.volume);
   out = ctx.createGain(); out.gain.value = 0;
   duck = ctx.createGain(); duck.gain.value = videoOn ? 0 : 1;
-  oceanBus.connect(out).connect(duck).connect(lim);
+  const shelf = ctx.createBiquadFilter(); shelf.type = "lowshelf"; // gentle slope, no resonance bump
+  shelf.frequency.value = SETTINGS.ocean.lowShelfFreq; shelf.gain.value = SETTINGS.ocean.lowShelfGain;
+  oceanBus.connect(shelf).connect(out).connect(duck).connect(lim);
   revIn = ctx.createGain(); const conv = ctx.createConvolver(); conv.buffer = makeIR(SETTINGS.ocean.reverbDecay);
   revIn.connect(conv).connect(oceanBus);
   beds = SETTINGS.beds.map((p, i) => {
