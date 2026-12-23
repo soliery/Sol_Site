@@ -25,6 +25,8 @@ const dB = (v) => Math.pow(10, v / 20);
 let ctx = null, out, duck, oceanBus, revIn, pink, beds = [], fx, fxRev, breathTimer = 0;
 let videoOn = false; // a portfolio video is playing
 let wanted = false;  // the visitor wants sound
+let note = "";       // last event, shown only with ?debug=audio
+const DEBUG = typeof location !== "undefined" && /[?&]debug=audio\b/.test(location.search);
 let playing = false; // ocean is running
 
 function makePink(seconds) {
@@ -141,13 +143,17 @@ function drop(f0, level, when) {
   o.start(when); o.stop(when + d.length * 1.6);
 }
 function diveSounds() {
-  const now = ctx.currentTime + 0.02, d = SETTINGS.drops;
-  drop(d.high, 1, now); drop(d.low, d.lowLevel, now);
-  whoosh(now);
+  try {
+    const now = ctx.currentTime + 0.02, d = SETTINGS.drops;
+    drop(d.high, 1, now); drop(d.low, d.lowLevel, now);
+    whoosh(now);
+    note = "dive sounds played";
+  } catch (e) { note = "dive error: " + (e && e.message); }
 }
 
 function begin() {
   if (playing || !ctx) return;
+  note = "ocean start";
   playing = true;
   scheduleBreaths();
   breathTimer = window.setInterval(scheduleBreaths, 250);
@@ -180,6 +186,18 @@ export function startSound() {
   if (ctx.state !== "running") UNLOCK.forEach(e => window.addEventListener(e, unlockOnce, true));
   ctx.resume().then(() => { if (ctx.state === "running" && !document.hidden && wanted) { UNLOCK.forEach(e => window.removeEventListener(e, unlockOnce, true)); begin(); } }).catch(() => {});
 }
+// Must be called directly inside a click / finger-lift / key press (not later, not after an await):
+// that is the only moment iPhone Safari lets a page start sound. Plays one silent sample to open the audio.
+export function unlockAudio() {
+  try { if (navigator.audioSession) navigator.audioSession.type = "playback"; } catch { /* not supported */ }
+  if (!ctx && !build()) return;
+  try {
+    const b = ctx.createBuffer(1, 1, 22050), s = ctx.createBufferSource();
+    s.buffer = b; s.connect(ctx.destination); s.start(0);
+  } catch { /* ignore */ }
+  if (ctx.state !== "running") ctx.resume().catch(() => {});
+  note = "unlock";
+}
 // Called on every dive (click / tap / key). Plays the whoosh and the drops if sound is allowed right now;
 // after a wheel-scroll dive the browser does not allow sound yet, so nothing plays.
 export function playDive() {
@@ -197,6 +215,7 @@ export function setVideoPlaying(on) {
 }
 export function stopSound() {
   wanted = false;
+  try { if (navigator.audioSession) navigator.audioSession.type = "auto"; } catch { /* not supported */ }
   UNLOCK.forEach(e => window.removeEventListener(e, unlockOnce, true));
   halt(true);
 }
@@ -207,3 +226,15 @@ document.addEventListener("visibilitychange", () => {
   if (document.hidden) halt(true);
   else ctx.resume().then(() => { if (ctx.state === "running") begin(); });
 });
+
+// Diagnostics: val.audio/?debug=audio shows the sound state in the corner. Ordinary visitors never see it.
+if (DEBUG && typeof document !== "undefined") {
+  const box = document.createElement("div");
+  box.style.cssText = "position:fixed;left:6px;bottom:6px;z-index:99999;font:11px/1.3 monospace;color:#fff;background:rgba(0,0,0,.75);padding:4px 6px;border-radius:4px;pointer-events:none;max-width:95vw";
+  const show = () => {
+    const sess = (navigator as any).audioSession ? (navigator as any).audioSession.type : "n/a";
+    box.textContent = `audio: ${ctx ? ctx.state : "none"} | wanted ${wanted} | ocean ${playing} | session ${sess} | ${note}`;
+  };
+  const add = () => { document.body.appendChild(box); show(); setInterval(show, 300); };
+  if (document.body) add(); else document.addEventListener("DOMContentLoaded", add);
+}

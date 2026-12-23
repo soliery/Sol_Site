@@ -1,19 +1,6 @@
 import { useState, useRef, useEffect } from "react";
 import VideoCard from "./components/videocard";
-// Sound code is loaded separately: fetched quietly a moment after the page has loaded, or on first use.
-type OceanModule = typeof import("./ocean");
-let ocean: OceanModule | null = null;
-let oceanLoading: Promise<OceanModule> | null = null;
-const loadOcean = () => (oceanLoading ??= import("./ocean").then(m => (ocean = m)));
-const withOcean = (fn: (m: OceanModule) => void) => { if (ocean) fn(ocean); else loadOcean().then(fn); };
-const startSound = () => withOcean(m => m.startSound());
-const stopSound = () => withOcean(m => m.stopSound());
-const playDive = () => withOcean(m => m.playDive());
-const setVideoPlaying = (on: boolean) => { if (ocean) ocean.setVideoPlaying(on); else if (oceanLoading) oceanLoading.then(m => m.setVideoPlaying(on)); };
-if (typeof window !== "undefined") {
-  const idle = () => window.setTimeout(loadOcean, 1500);
-  if (document.readyState === "complete") idle(); else window.addEventListener("load", idle, { once: true });
-}
+import { startSound, stopSound, playDive, setVideoPlaying, unlockAudio } from "./ocean";
 
 // ==========================================
 // 1. DATA
@@ -240,7 +227,7 @@ export default function Portfolio() {
     const next = !soundOn;
     setSoundOn(next); soundOnRef.current = next;
     try { localStorage.setItem(SOUND_KEY, next ? "on" : "off"); } catch { /* storage blocked: ignore */ }
-    if (next) startSound(); else stopSound();
+    if (next) { unlockAudio(); startSound(); } else stopSound();
   };
   const t = THEMES[theme];
 
@@ -284,9 +271,11 @@ export default function Portfolio() {
         return;
       }
       if (e.cancelable) e.preventDefault();
+      // on a touch screen the dive waits for the finger to lift (see tap), so a swipe alone does nothing yet
+      if (e.type === "touchmove") return;
       if (!leaving) startLeaving();
     };
-    const tap = () => {
+    const tap = (e: Event) => {
       if (performance.now() < replayUntil.current) return;
       if (!leaving) startLeaving();
     };
@@ -295,10 +284,15 @@ export default function Portfolio() {
       root.style.overflow = "";
       setIntro("gone");
     };
+    // iPhone Safari allows sound to start only when the finger is lifted (touchend), not when it touches down.
+    // So on a touch screen the whole dive (picture and sound together) happens on the finger lift.
+    const diveSound = () => {
+      if (soundOnRef.current) { unlockAudio(); playDive(); if (!dived.current) startSound(); }
+      dived.current = true;
+    };
     const startLeaving = () => {
       leaving = true;
-      if (soundOnRef.current) { playDive(); if (!dived.current) startSound(); }
-      dived.current = true;
+      diveSound();
       setIntro("leaving");
       timer = window.setTimeout(finish, reduce ? 0 : LEAVE_MS);
     };
@@ -307,14 +301,14 @@ export default function Portfolio() {
     window.addEventListener("wheel", block, active);
     window.addEventListener("touchmove", block, active);
     window.addEventListener("keydown", block, active);
-    window.addEventListener("mousedown", tap);
-    window.addEventListener("touchstart", tap, { passive: true });
+    window.addEventListener("mouseup", tap);
+    window.addEventListener("touchend", tap, { passive: true });
     return () => {
       window.removeEventListener("wheel", block, active);
       window.removeEventListener("touchmove", block, active);
       window.removeEventListener("keydown", block, active);
-      window.removeEventListener("mousedown", tap);
-      window.removeEventListener("touchstart", tap);
+      window.removeEventListener("mouseup", tap);
+      window.removeEventListener("touchend", tap);
       clearTimeout(timer);
     };
     // runs once per showing of the intro
