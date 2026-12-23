@@ -12,18 +12,19 @@ const SECTIONS = [
     label: "Redesigns",
     intro: "Some are driven by pure curiosity and fun, others are conceptual solutions for specific design challenges.",
     videos: [
-      { title: "Game Audio Redesign Reel 1", video: "https://www.youtube.com/embed/TQtxutZEYL4", roles: "Sound design · Mix", description: "Full audio replacement for gameplay from a range of games, every sound designed from scratch." },
-      { title: "Game Audio Redesign Reel 2", video: "https://www.youtube.com/embed/SM2TirBNuDs", roles: "Sound design · Mix", description: "Full audio replacement for gameplay from a range of games, every sound designed from scratch." },
+      { title: "Game Audio Redesign Reel 1", video: "https://www.youtube.com/embed/TQtxutZEYL4", roles: "Sound design · Recording · Synthesis · Mix", description: "Full audio replacement for gameplay from a range of games, every sound designed from scratch." },
+      { title: "Game Audio Redesign Reel 2", video: "https://www.youtube.com/embed/SM2TirBNuDs", roles: "Sound design · Recording · Synthesis · Mix", description: "Full audio replacement for gameplay from a range of games, every sound designed from scratch." },
     ],
   },
   {
     id: "glowmade",
     side: "A",
     label: "Glowmade",
+    headline: "Senior Sound Designer · Combat audio · Music systems · Mentoring",
     intro: "On King of Meat (Amazon Games), an online co-op action game with player-made levels, I created gameplay, weapon, combat, enemy, player and UI audio, wrote the audio design documentation and built the audio systems below in Wwise, while mentoring a junior sound designer. On the current unannounced project I own the music pipeline and built an AI-assisted tool that imports voiceover into Wwise and checks every line against the script with speech-to-text.",
     videos: [
-      { title: "Music system for multiplayer with UGC", video: "https://www.youtube.com/embed/ZQqCkzDb6kI", roles: "System design · Implementation (Wwise)", description: "The unique challenge lay in the game's format: it's a networked multiplayer title with robust User-Generated Content (UGC) capabilities. The system couldn't rely on pre-scripted triggers. Instead, it had to analyze player actions in real-time and adapt to any user-created level, no matter how chaotic or unconventional.\n\nThe video below offers a brief overview of the implementation in Wwise." },
-      { title: "Procgen music bed for shop atmosphere", video: "https://www.youtube.com/embed/FLcrB9zjiYk", roles: "Sound design · Implementation (Wwise)", description: "No need for long ambiance loops to create non-repetitive background music. An interesting idea for how to stitch one-shots and pauses into a procedural percussive loop in Wwise. Add a couple of drones and you've got a background bed that never repeats." },
+      { title: "Music system for multiplayer with UGC", video: "https://www.youtube.com/embed/ZQqCkzDb6kI", roles: "Music system design · Implementation (Wwise)", description: "The unique challenge lay in the game's format: it's a networked multiplayer title with robust User-Generated Content (UGC) capabilities. The system couldn't rely on pre-scripted triggers. Instead, it had to analyze player actions in real-time and adapt to any user-created level, no matter how chaotic or unconventional.\n\nThe video below offers a brief overview of the implementation in Wwise." },
+      { title: "Procgen music bed for shop atmosphere", video: "https://www.youtube.com/embed/FLcrB9zjiYk", roles: "Procedural music design · Implementation (Wwise)", description: "No need for long ambiance loops to create non-repetitive background music. An interesting idea for how to stitch one-shots and pauses into a procedural percussive loop in Wwise. Add a couple of drones and you've got a background bed that never repeats." },
       { title: "Dynamic crowd system. Wwise implementation.", video: "https://www.youtube.com/embed/01GdKjrN8M8", roles: "System design · Implementation (Wwise)", description: "It's about the dynamic crowd reactions system, designed to deliver an authentic, high-energy TV show atmosphere. The system is fully responsive and tightly integrated with real-time player actions." },
     ],
   },
@@ -31,6 +32,7 @@ const SECTIONS = [
     id: "factorio",
     side: "A",
     label: "Factorio",
+    headline: "Sound Designer · Enemies, factory, transport, combat · Launch trailer music",
     intro: "Wube Software. A significant part of Factorio's sound is mine, from all the enemies and combat to the factory itself, plus implementation in Lua and music for the launch trailer.",
     videos: [
       { title: "Factorio Enemies Sound Design", video: "https://www.youtube.com/embed/XDVa0ihX10Q", roles: "Sound design · Implementation (Lua)", description: "Every enemy sound in Factorio is mine: biters, spitters, worms and the spawners they crawl out of. The video shows them in the game, then takes a quick look inside the Ableton sessions." },
@@ -44,9 +46,9 @@ const SECTIONS = [
     label: "Music",
     intro: "Bridging the gap between cinematic media and club culture: electronic music for trailers, games, and live acts.",
     videos: [
-      { title: "Spring Spirit", video: "https://www.youtube.com/embed/6023ImFR3RM", roles: "Composition · Production", description: "A piece I composed after being deeply moved by the film I Origin." },
-      { title: "Forest Story", video: "https://www.youtube.com/embed/lJ6JMFQ95LA", roles: "Composition · Production", description: "Music created for an unannounced project. The video was generated by AI, inspired by the story by Sterling Lanier." },
-      { title: "Factorio Launch", video: "https://www.youtube.com/embed/qObuy_yCIdg", roles: "Composition · Production", description: "Music for Factorio launch trailer." },
+      { title: "Spring Spirit", video: "https://www.youtube.com/embed/6023ImFR3RM", roles: "Composition · Production · Mix", description: "A piece I composed after being deeply moved by the film I Origin." },
+      { title: "Forest Story", video: "https://www.youtube.com/embed/lJ6JMFQ95LA", roles: "Composition · Production · Mix", description: "Music created for an unannounced project. The video was generated by AI, inspired by the story by Sterling Lanier." },
+      { title: "Factorio Launch", video: "https://www.youtube.com/embed/qObuy_yCIdg", roles: "Composition · Production · Mix", description: "Music for Factorio launch trailer." },
     ],
   },
   {
@@ -55,7 +57,7 @@ const SECTIONS = [
     label: "Advertising",
     intro: "Commercial and promotional sound design. Delivering clear, punchy, and broadcast-ready audio mixes.",
     videos: [
-      { title: "Syngenta Commercial Spot. SFX + Mixing", video: "https://youtube.com/embed/7ltd8OzdoUM", roles: "Sound design · VO processing · Mix", description: "Full audio replacement for the video, including sound design, voiceover processing, and final mix." },
+      { title: "Syngenta Commercial Spot. SFX + Mixing", video: "https://youtube.com/embed/7ltd8OzdoUM", roles: "Full sound replacement · Foley · VO processing · Mix", description: "Full audio replacement for the video, including sound design, voiceover processing, and final mix." },
       { title: "Esse Commercial Spot. SFX + Mixing", video: "https://youtube.com/embed/BbZFDiv3vcw", roles: "Sound design · Mix", description: "A short commercial spot featuring intimate, ASMR-focused sound design." },
     ],
   },
@@ -139,8 +141,11 @@ const drawWaves = (canvas: HTMLCanvasElement, parities: number[]) => {
     ctx.stroke(path);
   }
 };
+const WAVE_T0 = typeof performance !== "undefined" ? performance.now() : 0;
 const WaveCanvas = ({ parities, cls }: { parities: number[]; cls: string }) => {
   const ref = useRef<HTMLCanvasElement | null>(null);
+  // negative delay = this layer joins the breathing where the others already are
+  const [delay] = useState(() => -((typeof performance !== "undefined" ? performance.now() : 0) - WAVE_T0) / 1000);
   useEffect(() => {
     const c = ref.current; if (!c) return;
     let lastW = 0, lastH = 0, timer = 0;
@@ -156,7 +161,7 @@ const WaveCanvas = ({ parities, cls }: { parities: number[]; cls: string }) => {
     return () => { window.removeEventListener("resize", onResize); clearTimeout(timer); };
   }, [parities.join(",")]);
   return (
-    <div className={`absolute inset-y-0 ${cls}`} style={{ left: "-6%", right: "-6%" }}>
+    <div className={`absolute inset-y-0 ${cls}`} style={{ left: "-6%", right: "-6%", animationDelay: `${delay}s` }}>
       <canvas ref={ref} className="absolute inset-0 w-full h-full" />
     </div>
   );
@@ -519,8 +524,8 @@ With a background spanning TV post-production, electronic music, and 250+ field 
                     <img src={`${import.meta.env.BASE_URL}avatar.webp`} alt="Val Sol" width={824} height={850} className="w-full h-full object-cover" />
                   </div>
                 </div>
-                {/* top of the name lines up with the top of the photo (negative margin removes the font's top gap) */}
-                <div className="md:-mt-[0.12em]" style={{ fontSize: "clamp(4.4rem, 12vw, 10rem)" }}>
+                {/* text block sits a little lower than the top of the photo (≈40 px on a 1440 px wide screen) */}
+                <div className="md:mt-[0.25em]" style={{ fontSize: "clamp(4.4rem, 12vw, 10rem)" }}>
                   <h1 style={{ fontFamily: SANS, fontWeight: 700, fontSize: "clamp(4.4rem, 12vw, 10rem)", lineHeight: 0.95, letterSpacing: "-0.035em" }}>
                     Val <i style={{ fontFamily: SERIF, fontWeight: 500, letterSpacing: 0, color: t.accent }}>Sol</i>
                   </h1>
@@ -557,6 +562,9 @@ With a background spanning TV post-production, electronic music, and 250+ field 
                       <span style={{ fontFamily: MONO, fontSize: 14, color: t.accent }}>{NAV[idx].num}</span>
                       <h2 style={{ fontFamily: SANS, fontWeight: 700, fontSize: "clamp(2.4rem, 6vw, 4rem)", lineHeight: 1, letterSpacing: "-0.025em" }}>{sec.label}</h2>
                     </div>
+                    {sec.headline && (
+                      <p className={`mb-4 max-w-3xl ${idx % 2 ? "md:ml-[12%]" : "md:ml-[4%]"}`} style={{ fontFamily: MONO, fontSize: 13, lineHeight: 1.6, color: t.accent }}>{sec.headline}</p>
+                    )}
                     <p className={`text-lg leading-relaxed mb-10 max-w-3xl ${idx % 2 ? "md:ml-[12%]" : "md:ml-[4%]"}`} style={{ color: t.soft }}>{sec.intro}</p>
                     <div className="grid md:grid-cols-2 gap-8 md:gap-x-10 md:gap-y-14">
                       {sec.videos.map((v, i) => (
@@ -602,21 +610,31 @@ With a background spanning TV post-production, electronic music, and 250+ field 
       {intro !== "gone" && (
         <div
           className={`fixed inset-0 z-[60] flex flex-col items-center justify-center px-6 ${replay ? "intro-in" : ""}`}
-          style={{
-            color: THEMES.blue.text,
-            transform: intro === "leaving" ? "translateY(-100%)" : "translateY(0)",
-            opacity: intro === "leaving" ? 0 : 1,
-            transition: `transform ${LEAVE_MS}ms cubic-bezier(.6,0,.2,1), opacity ${LEAVE_MS}ms ease`,
-          }}
+          style={{ color: THEMES.blue.text, pointerEvents: intro === "leaving" ? "none" : undefined }}
         >
-          <Background theme="blue" breathe={breathe} contained />
+          {/* the navy stays in place and dissolves into the site colour underneath */}
+          <div className="absolute inset-0" style={{ opacity: intro === "leaving" ? 0 : 1, transition: `opacity ${LEAVE_MS}ms ease` }}>
+            <Background theme="blue" breathe={breathe} contained />
+          </div>
+          {/* only the words fly away */}
+          <div
+            className="relative flex flex-col items-center"
+            style={{
+              transform: intro === "leaving" ? "translateY(-45vh)" : "translateY(0)",
+              opacity: intro === "leaving" ? 0 : 1,
+              transition: `transform ${LEAVE_MS}ms cubic-bezier(.6,0,.2,1), opacity ${LEAVE_MS}ms ease`,
+            }}
+          >
           <p
             className="pause-line relative text-center max-w-4xl"
             style={{ fontFamily: SANS, fontWeight: 400, fontSize: "clamp(2.1rem, 5.4vw, 4.6rem)", lineHeight: 1.12, letterSpacing: "-0.015em" }}
           >
             Sound is a metaphor that goes straight to the heart.
           </p>
-          <div className="pause-hint absolute bottom-6 text-[13px] tracking-[0.2em]" style={{ color: THEMES.blue.soft }}>CLICK TO DIVE IN</div>
+          </div>
+          <div className="absolute bottom-6" style={{ opacity: intro === "leaving" ? 0 : 1, transition: `opacity ${LEAVE_MS / 2}ms ease` }}>
+            <div className="pause-hint text-[13px] tracking-[0.2em]" style={{ color: THEMES.blue.soft }}>CLICK TO DIVE IN</div>
+          </div>
         </div>
       )}
 
