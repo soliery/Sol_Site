@@ -12,6 +12,13 @@ const loadYT = () =>
     const t = setInterval(() => window.YT?.Player && (clearInterval(t), res()), 100);
   });
 
+// Fetch the YouTube player code a few seconds after the page has loaded, so the first click is quick
+// but opening the site never waits for YouTube.
+if (typeof window !== "undefined") {
+  const later = () => window.setTimeout(() => { loadYT(); }, 3000);
+  if (document.readyState === "complete") later(); else window.addEventListener("load", later, { once: true });
+}
+
 const VideoCard = ({ title, video, description, roles = "", isActive, onPlay, playerRef, onState = (_id, _s) => {} }) => {
   const iframeRef = useRef(null);
   // Sepia until the video actually plays; back to sepia on pause or end.

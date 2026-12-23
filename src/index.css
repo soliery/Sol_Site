@@ -1,3 +1,10 @@
+/* Fonts served from this site (Latin only). display: swap = text shows at once, the font swaps in when ready. */
+@font-face { font-family: 'Familjen Grotesk'; font-style: normal; font-weight: 400; font-display: swap; src: url('/familjen-grotesk-latin-400-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Familjen Grotesk'; font-style: normal; font-weight: 500; font-display: swap; src: url('/familjen-grotesk-latin-500-normal.woff2') format('woff2'); }
+@font-face { font-family: 'Familjen Grotesk'; font-style: normal; font-weight: 700; font-display: swap; src: url('/familjen-grotesk-latin-700-normal.woff2') format('woff2'); }
+@font-face { font-family: 'IBM Plex Serif'; font-style: italic; font-weight: 500; font-display: swap; src: url('/ibm-plex-serif-latin-500-italic.woff2') format('woff2'); }
+@font-face { font-family: 'Martian Mono'; font-style: normal; font-weight: 400; font-display: swap; src: url('/martian-mono-latin-400-normal.woff2') format('woff2'); }
+
 @tailwind base;
 @tailwind components;
 @tailwind utilities;
@@ -35,6 +42,10 @@ h1, h2, h3 {
 @keyframes pauseIn { from { opacity: 0; } to { opacity: 1; } }
 .pause-line { opacity: 0; animation: pauseIn 1.6s ease 0.9s forwards; }
 .pause-hint { opacity: 0; animation: pauseIn 1.2s ease 2.6s forwards; }
+@media (max-width: 767px) {
+  .pause-line { animation: pauseIn 0.8s ease 0.15s forwards; }
+  .pause-hint { animation: pauseIn 0.8s ease 1s forwards; }
+}
 @media (prefers-reduced-motion: reduce) {
   .pause-line, .pause-hint { opacity: 1; animation: none; }
 }
