@@ -1,8 +1,9 @@
 // @ts-nocheck
-// Procedural sound for the site, synthesised in the browser (Web Audio). No audio files.
-//  - Ocean: Bed 1 + Bed 2 from the "Ocean surf sandbox", always on after the dive, fades in.
-//  - Dive (click): a whoosh (one-shot filtered noise) + two sine drops. Both go to their own output,
-//    separate from the ocean, so the ocean's fade-in and video ducking never touch them.
+// Sound for the site (Web Audio).
+//  - Ocean: Bed 1 + Bed 2 from the "Ocean surf sandbox", synthesised live, always on after the dive, fades in.
+//  - Dive (click): whoosh + two sine drops + their short reverb, pre-rendered ("baked") into public/dive.m4a,
+//    so phones don't compute a second reverb live. It goes to its own output, separate from the ocean,
+//    so the ocean's fade-in and video ducking never touch it.
 
 const SETTINGS = {
   ocean: { volume: -10.5, reverbDecay: 4.9, lowShelfFreq: 150, lowShelfGain: -6 }, // low shelf trims the ocean bottom
@@ -10,11 +11,10 @@ const SETTINGS = {
     { name: "Bed 1", volume: -6, cutoff: 322, breathRate: 0.08, breathFilter: 0.6, breathLevel: 0.35, rateRand: 0.4, levelRand: 0.54, resonance: -6, pan: 0, width: 0.8, reverb: 0.19 },
     { name: "Bed 2", volume: -34, cutoff: 680, breathRate: 0.205, breathFilter: 0.58, breathLevel: 0.4, rateRand: 0.81, levelRand: 0.73, resonance: -6, pan: 0, width: 0.78, reverb: 0.33 },
   ],
-  // Whoosh: Hits 1 from the sandbox, played once per dive.
-  whoosh: { volume: -24, attack: 0.35, filterBase: 300, filterPeak: 2500, decay: 4.2, filterClose: 0.9, resonance: -6, reverb: 0.35 },
-  // Drops: two sines at once, pitch rises (log curve) by a fifth over 0.125 s.
-  drops: { volume: -14, high: 1200, low: 300, lowLevel: 0.9, rise: 1.5, length: 0.125, attack: 0.004, reverbMix: 0.28 },
-  fxReverbSecs: 2.5, // short reverb shared by the whoosh and the drops
+  // Dive sound: baked file. These were its settings when it was rendered (changing them needs a new render):
+  // whoosh { volume -24, attack 0.35, filterBase 300, filterPeak 2500, decay 4.2, filterClose 0.9, resonance -6, reverb 0.35 }
+  // drops  { volume -14, high 1200, low 300, lowLevel 0.9, rise 1.5, length 0.125, attack 0.004, reverbMix 0.28 }, reverb 2.5 s
+  dive: { file: "dive.m4a", gain: 0.294302 }, // file is normalised to -1 dBFS; gain brings it back to the rendered level
 };
 
 const FADE_IN = 3;    // seconds, ocean fade-in after the dive
@@ -22,7 +22,7 @@ const FADE_OUT = 0.6; // seconds, when switched off or the tab is hidden
 
 const dB = (v) => Math.pow(10, v / 20);
 
-let ctx = null, out, duck, oceanBus, revIn, pink, beds = [], fx, fxRev, breathTimer = 0;
+let ctx = null, out, duck, oceanBus, revIn, pink, beds = [], fx, diveBuf = null, diveBytes = null, breathTimer = 0;
 let videoOn = false; // a portfolio video is playing
 let wanted = false;  // the visitor wants sound
 let note = "";       // last event, shown only with ?debug=audio
@@ -63,7 +63,8 @@ function widthNode(w) {
 function build() {
   const AC = window.AudioContext || window.webkitAudioContext;
   if (!AC) return false;
-  ctx = new AC();
+  // "playback" = larger audio buffer: a little more latency (irrelevant for an ambience), fewer crackles on slow phones
+  try { ctx = new AC({ latencyHint: "playback" }); } catch { ctx = new AC(); }
   pink = makePink(12);
   const lim = ctx.createDynamicsCompressor(); // safety limiter on everything
   lim.threshold.value = -3; lim.ratio.value = 12; lim.attack.value = 0.003; lim.release.value = 0.25;
@@ -92,10 +93,9 @@ function build() {
     return { p, mod, next: ctx.currentTime + i * 1.7, sign: 1, cur: 0 };
   });
 
-  // --- dive sounds: own output with a short reverb, straight to the limiter
-  fx = ctx.createGain(); fx.gain.value = 1; fx.connect(lim);
-  fxRev = ctx.createGain(); const fconv = ctx.createConvolver(); fconv.buffer = makeIR(SETTINGS.fxReverbSecs);
-  fxRev.connect(fconv).connect(fx);
+  // --- dive sound: baked file on its own output, straight to the limiter
+  fx = ctx.createGain(); fx.gain.value = SETTINGS.dive.gain; fx.connect(lim);
+  decodeDive();
   return true;
 }
 
@@ -119,36 +119,35 @@ function scheduleBreaths() {
   }
 }
 
-function whoosh(when) {
-  const p = SETTINGS.whoosh;
-  const src = noise(), flt = ctx.createBiquadFilter(), g = ctx.createGain(), send = ctx.createGain();
-  flt.type = "lowpass"; flt.Q.value = p.resonance;
-  const tau = p.decay / 4.5, tp = when + p.attack, end = tp + p.decay * 1.1;
-  g.gain.setValueAtTime(0, when); g.gain.linearRampToValueAtTime(dB(p.volume), tp); g.gain.setTargetAtTime(0, tp, tau);
-  flt.frequency.setValueAtTime(p.filterBase, when); flt.frequency.exponentialRampToValueAtTime(p.filterPeak, tp);
-  flt.frequency.setTargetAtTime(p.filterBase, tp, Math.max(0.02, tau * p.filterClose));
-  send.gain.value = p.reverb;
-  src.connect(flt).connect(g); g.connect(fx); g.connect(send).connect(fxRev);
-  src.start(when, Math.random() * pink.duration); src.stop(end + 0.05);
+// The dive file is fetched quietly after the page has loaded (~60 KB) and decoded once sound exists.
+const DIVE_URL = (import.meta.env && import.meta.env.BASE_URL ? import.meta.env.BASE_URL : "/") + SETTINGS.dive.file;
+let diveFetch = null;
+function fetchDive() {
+  if (!diveFetch) diveFetch = fetch(DIVE_URL).then(r => r.arrayBuffer()).then(b => (diveBytes = b)).catch(() => null);
+  return diveFetch;
 }
-function drop(f0, level, when) {
-  const d = SETTINGS.drops, o = ctx.createOscillator(), g = ctx.createGain(), n = 64, curve = new Float32Array(n);
-  for (let k = 0; k < n; k++) { const x = k / (n - 1); curve[k] = f0 * Math.pow(d.rise, Math.log1p(9 * x) / Math.log(10)); }
-  o.type = "sine"; o.frequency.setValueCurveAtTime(curve, when, d.length);
-  const peak = dB(d.volume) * level;
-  g.gain.setValueAtTime(0, when); g.gain.linearRampToValueAtTime(peak, when + d.attack);
-  g.gain.setTargetAtTime(0, when + d.attack, d.length / 5);
-  const dry = ctx.createGain(), wet = ctx.createGain(); dry.gain.value = 1 - d.reverbMix; wet.gain.value = d.reverbMix * 1.5;
-  o.connect(g); g.connect(dry).connect(fx); g.connect(wet).connect(fxRev);
-  o.start(when); o.stop(when + d.length * 1.6);
+let diveDecode = null;
+function decodeDive() {
+  if (!diveDecode) diveDecode = fetchDive()
+    .then(b => (b ? new Promise((ok, no) => ctx.decodeAudioData(b.slice(0), ok, no)) : null)) // callback form also works on older Safari
+    .then(buf => (diveBuf = buf))
+    .catch(e => { note = "dive file error: " + (e && e.message); return null; });
+  return diveDecode;
+}
+if (typeof window !== "undefined") {
+  const later = () => window.setTimeout(fetchDive, 1000);
+  if (document.readyState === "complete") later(); else window.addEventListener("load", later, { once: true });
 }
 function diveSounds() {
-  try {
-    const now = ctx.currentTime + 0.02, d = SETTINGS.drops;
-    drop(d.high, 1, now); drop(d.low, d.lowLevel, now);
-    whoosh(now);
-    note = "dive sounds played";
-  } catch (e) { note = "dive error: " + (e && e.message); }
+  const play = () => {
+    if (!diveBuf) return;
+    try {
+      const s = ctx.createBufferSource(); s.buffer = diveBuf; s.connect(fx); s.start(ctx.currentTime + 0.01);
+      note = "dive sound played";
+    } catch (e) { note = "dive error: " + (e && e.message); }
+  };
+  if (diveBuf) play();
+  else { const t0 = performance.now(); decodeDive().then(() => { if (performance.now() - t0 < 800) play(); }); } // too late = skip
 }
 
 function begin() {
