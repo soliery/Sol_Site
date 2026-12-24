@@ -168,9 +168,11 @@ const WaveCanvas = ({ parities, cls }: { parities: number[]; cls: string }) => {
 };
 const useNarrow = () => {
   const q = "(max-width: 767px)";
-  const [narrow, setNarrow] = useState(() => typeof window !== "undefined" && window.matchMedia(q).matches);
+  // starts "wide" everywhere (the pre-rendered page has no screen), then corrects itself in the browser
+  const [narrow, setNarrow] = useState(false);
   useEffect(() => {
     const m = window.matchMedia(q), on = () => setNarrow(m.matches);
+    on();
     m.addEventListener ? m.addEventListener("change", on) : m.addListener(on);
     return () => { m.removeEventListener ? m.removeEventListener("change", on) : m.removeListener(on); };
   }, []);
@@ -205,14 +207,11 @@ export default function Portfolio() {
   const [activeVideo, setActiveVideo] = useState<string | null>(null);
   // Background: brown on the first visit, then it alternates on every reload.
   // The last shown theme is remembered in this browser only (if storage is blocked, it's always brown).
-  const [theme, setTheme] = useState<ThemeName>(() => {
-    try {
-      const last = localStorage.getItem(THEME_KEY);
-      return last === "brown" ? "blue" : "brown";
-    } catch {
-      return "brown";
-    }
-  });
+  // The pre-rendered page is brown; in the browser the real choice is made right away (hidden by the intro).
+  const [theme, setTheme] = useState<ThemeName>("brown");
+  useEffect(() => {
+    try { if (localStorage.getItem(THEME_KEY) === "brown") setTheme("blue"); } catch { /* storage blocked: stay brown */ }
+  }, []);
   const breathe = true; // waves breathe on desktop; CSS keeps them still on narrow screens
   // Intro: one line alone until the visitor's first action; then it slides away until the next reload.
   const [intro, setIntro] = useState<"shown" | "leaving" | "gone">("shown");
@@ -223,10 +222,11 @@ export default function Portfolio() {
   const [replay, setReplay] = useState(false);
   const heroRef = useRef<HTMLElement | null>(null);
   // Background sound: on by default, starts when the visitor dives in; the choice is remembered.
-  const [soundOn, setSoundOn] = useState<boolean>(() => {
-    try { return localStorage.getItem(SOUND_KEY) !== "off"; } catch { return true; }
-  });
+  const [soundOn, setSoundOn] = useState<boolean>(true);
   const soundOnRef = useRef(soundOn);
+  useEffect(() => {
+    try { if (localStorage.getItem(SOUND_KEY) === "off") { setSoundOn(false); soundOnRef.current = false; } } catch { /* storage blocked: ignore */ }
+  }, []);
   const dived = useRef(false);
   const toggleSound = () => {
     const next = !soundOn;

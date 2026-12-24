@@ -220,7 +220,7 @@ export function stopSound() {
 }
 
 // Hidden tab: fade out and let the browser stop computing audio; back on the tab: fade in again.
-document.addEventListener("visibilitychange", () => {
+if (typeof document !== "undefined") document.addEventListener("visibilitychange", () => {
   if (!ctx || !wanted) return;
   if (document.hidden) halt(true);
   else ctx.resume().then(() => { if (ctx.state === "running") begin(); });

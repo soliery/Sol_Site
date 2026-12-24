@@ -1,9 +1,9 @@
-import React from "react";
-import ReactDOM from "react-dom/client";
+import { Component, hydrate, render } from "preact";
+import type { ComponentChildren } from "preact";
 import Portfolio from "./portfolio";
 import "./index.css";
 
-class ErrorBoundary extends React.Component {
+class ErrorBoundary extends Component<{ children?: ComponentChildren }, { hasError: boolean }> {
   state = { hasError: false };
   static getDerivedStateFromError() { return { hasError: true }; }
   render() {
@@ -14,10 +14,21 @@ class ErrorBoundary extends React.Component {
   }
 }
 
-ReactDOM.createRoot(document.getElementById("root")!).render(
-  <React.StrictMode>
-    <ErrorBoundary>
-      <Portfolio />
-    </ErrorBoundary>
-  </React.StrictMode>
-);   
+const App = () => (
+  <ErrorBoundary>
+    <Portfolio />
+  </ErrorBoundary>
+);
+
+// In the browser: take over the pre-rendered HTML (or render from scratch if there is none, e.g. in dev).
+if (typeof window !== "undefined") {
+  const root = document.getElementById("root")!;
+  if (root.hasChildNodes()) hydrate(<App />, root);
+  else render(<App />, root);
+}
+
+// At build time: the page rendered to HTML and placed into index.html.
+export async function prerender() {
+  const { renderToString } = await import("preact-render-to-string");
+  return { html: renderToString(<App />) };
+}
